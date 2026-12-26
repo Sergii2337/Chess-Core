@@ -53,4 +53,19 @@ public record Board(Map<Square, Piece> pieces) {
         newPieces.remove(origin);
         return new Board(newPieces);
     }
+
+    public boolean isPathClear(Move move) {
+        int fileStep = Integer.compare(move.to().file().ordinal(), move.from().file().ordinal());
+        int rankStep = Integer.compare(move.to().rank().ordinal(), move.from().rank().ordinal());
+        int distance = Math.max(move.fileDistance(), move.rankDistance());
+
+        for (int i = 1; i < distance; i++) {
+            File file = File.values()[move.from().file().ordinal() + i * fileStep];
+            Rank rank = Rank.values()[move.from().rank().ordinal() + i * rankStep];
+            if (isOccupied(new Square(file, rank))) {
+                return false;
+            }
+        }
+        return true;
+    }
 }
