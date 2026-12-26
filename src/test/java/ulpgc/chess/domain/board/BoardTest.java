@@ -1,6 +1,7 @@
 package ulpgc.chess.domain.board;
 
 import org.junit.jupiter.api.Test;
+import ulpgc.chess.domain.exception.IllegalMoveException;
 import ulpgc.chess.domain.piece.Color;
 import ulpgc.chess.domain.piece.Piece;
 import ulpgc.chess.domain.piece.PieceType;
@@ -85,6 +86,51 @@ class BoardTest {
         original.clear();
 
         assertEquals(piece, copy.pieceAt(square));
+    }
+
+    @Test
+    void movePieceLeavesOriginEmptyAndOccupiesDestination() {
+        Square origin = new Square(File.E, Rank.R2);
+        Square destination = new Square(File.E, Rank.R4);
+
+        Board moved = board.movePiece(new Move(origin, destination));
+
+        assertFalse(moved.isOccupied(origin));
+        assertEquals(new Piece(PieceType.PAWN, Color.WHITE), moved.pieceAt(destination));
+    }
+
+    @Test
+    void movePieceDoesNotChangeOriginalBoard() {
+        Square origin = new Square(File.E, Rank.R2);
+        Square destination = new Square(File.E, Rank.R4);
+
+        board.movePiece(new Move(origin, destination));
+
+        assertTrue(board.isOccupied(origin));
+        assertFalse(board.isOccupied(destination));
+    }
+
+    @Test
+    void movePieceFromEmptySquareThrowsIllegalMove() {
+        Move move = new Move(new Square(File.E, Rank.R4), new Square(File.E, Rank.R5));
+
+        assertThrows(IllegalMoveException.class, () -> board.movePiece(move));
+    }
+
+    @Test
+    void pathIsClearWhenThereAreNoPiecesInBetween() {
+        Move move = new Move(new Square(File.A, Rank.R2), new Square(File.A, Rank.R7));
+
+        assertTrue(board.isPathClear(move));
+    }
+
+    @Test
+    void pathIsNotClearWhenThereIsAPieceInBetween() {
+        Move vertical = new Move(new Square(File.A, Rank.R1), new Square(File.A, Rank.R5));
+        Move diagonal = new Move(new Square(File.C, Rank.R1), new Square(File.E, Rank.R3));
+
+        assertFalse(board.isPathClear(vertical));
+        assertFalse(board.isPathClear(diagonal));
     }
 
     private void assertBackRank(Rank rank, Color color) {

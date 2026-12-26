@@ -5,6 +5,8 @@ import ulpgc.chess.domain.board.Move;
 import ulpgc.chess.domain.exception.GameFinishedException;
 import ulpgc.chess.domain.exception.IllegalMoveException;
 import ulpgc.chess.domain.piece.Color;
+import ulpgc.chess.domain.piece.Piece;
+import ulpgc.chess.domain.rule.RuleMovements;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -49,6 +51,15 @@ public record Game(Board actualBoard, Color turn, List<Move> moves, GameStatus g
             throw new IllegalMoveException("You have to move a piece of your color");
         }
 
+        Piece piece = actualBoard.pieceAt(move.from());
+
+        if (actualBoard.isOccupied(move.to()) && actualBoard.pieceAt(move.to()).color() == turn) {
+            throw new IllegalMoveException("You cannot capture your own piece");
+        }
+        if (!RuleMovements.of(piece.type()).isValid(actualBoard, move)) {
+            throw new IllegalMoveException("This piece cannot move like that");
+        }
+
         List<Move> newMoves = new ArrayList<>(moves);
         newMoves.add(move);
         if (turn == Color.WHITE) {
@@ -56,7 +67,6 @@ public record Game(Board actualBoard, Color turn, List<Move> moves, GameStatus g
         } else {
             return new Game(newBoard, Color.WHITE, newMoves, GameStatus.PLAYING);
         }
-
     }
 
 }
