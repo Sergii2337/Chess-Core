@@ -1,7 +1,9 @@
-package ulpgc.chess.domain.model;
+package ulpgc.chess.domain.board;
 
 import org.junit.jupiter.api.Test;
-import ulpgc.chess.domain.model.*;
+import ulpgc.chess.domain.piece.Color;
+import ulpgc.chess.domain.piece.Piece;
+import ulpgc.chess.domain.piece.PieceType;
 
 import java.util.HashMap;
 import java.util.List;

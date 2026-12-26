@@ -1,4 +1,4 @@
-package ulpgc.chess.domain.model;
+package ulpgc.chess.domain.piece;
 
 import java.util.Objects;
 

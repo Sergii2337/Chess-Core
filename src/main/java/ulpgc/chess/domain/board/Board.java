@@ -1,4 +1,9 @@
-package ulpgc.chess.domain.model;
+package ulpgc.chess.domain.board;
+
+import ulpgc.chess.domain.exception.IllegalMoveException;
+import ulpgc.chess.domain.piece.Color;
+import ulpgc.chess.domain.piece.Piece;
+import ulpgc.chess.domain.piece.PieceType;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -41,7 +46,7 @@ public record Board(Map<Square, Piece> pieces) {
         Square destination = move.to();
 
         if (!pieces.containsKey(origin)) {
-            throw new IllegalArgumentException("There is not a piece in origin");
+            throw new IllegalMoveException("There is not a piece in origin");
         }
         Map<Square, Piece> newPieces = new HashMap<>(pieces);
         newPieces.put(destination, pieceAt(origin));
