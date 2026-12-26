@@ -1,4 +1,4 @@
-package es.ulpgc.chess.domain.model;
+package es.ulpgc.chess.application.domain.model;
 
 public enum Rank {
     R1,

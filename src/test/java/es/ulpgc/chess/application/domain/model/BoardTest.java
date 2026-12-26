@@ -1,4 +1,4 @@
-package es.ulpgc.chess.domain.model;
+package es.ulpgc.chess.application.domain.model;
 
 import org.junit.jupiter.api.Test;
 
@@ -19,7 +19,7 @@ class BoardTest {
             PieceType.KING, PieceType.BISHOP, PieceType.KNIGHT, PieceType.ROOK
     );
 
-    private final Board board = Board.initial();
+    private final Board board = Board.initialBoard();
 
     @Test
     void initialBoardHas32Pieces() {
