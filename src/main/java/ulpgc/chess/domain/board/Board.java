@@ -68,4 +68,14 @@ public record Board(Map<Square, Piece> pieces) {
         }
         return true;
     }
+
+    public Square kingSquare(Color color) {
+        Piece king = new Piece(PieceType.KING, color);
+        for (Square square : pieces.keySet()) {
+            if (pieceAt(square).equals(king)) {
+                return square;
+            }
+        }
+        throw new IllegalStateException("There is no king on the board");
+    }
 }

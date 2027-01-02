@@ -1,4 +1,4 @@
-package ulpgc.chess.domain.rule;
+package ulpgc.chess.domain.rule.movement;
 
 import ulpgc.chess.domain.piece.PieceType;
 

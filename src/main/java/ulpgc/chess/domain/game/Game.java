@@ -6,10 +6,9 @@ import ulpgc.chess.domain.exception.GameFinishedException;
 import ulpgc.chess.domain.exception.IllegalMoveException;
 import ulpgc.chess.domain.piece.Color;
 import ulpgc.chess.domain.piece.Piece;
-import ulpgc.chess.domain.rule.RuleMovements;
+import ulpgc.chess.domain.rule.movement.RuleMovements;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 
 public record Game(Board actualBoard, Color turn, List<Move> moves, GameStatus gameStatus) {

@@ -9,6 +9,7 @@ import ulpgc.chess.domain.board.Square;
 import ulpgc.chess.domain.piece.Color;
 import ulpgc.chess.domain.piece.Piece;
 import ulpgc.chess.domain.piece.PieceType;
+import ulpgc.chess.domain.rule.movement.RuleMovements;
 
 import java.util.Map;
 
