@@ -158,6 +158,54 @@ class GameTest {
         assertThrows(IllegalMoveException.class, () -> game.play(toAttackedSquare));
     }
 
+    @Test
+    void foolsMateIsWonByBlack() {
+        Game finished = foolsMate();
+
+        assertEquals(GameStatus.BLACK_WINS, finished.gameStatus());
+    }
+
+    @Test
+    void scholarsMateIsWonByWhite() {
+        Game finished = game
+                .play(E2_E4)
+                .play(move(File.E, Rank.R7, File.E, Rank.R5))
+                .play(move(File.D, Rank.R1, File.H, Rank.R5))
+                .play(move(File.B, Rank.R8, File.C, Rank.R6))
+                .play(move(File.F, Rank.R1, File.C, Rank.R4))
+                .play(move(File.G, Rank.R8, File.F, Rank.R6))
+                .play(move(File.H, Rank.R5, File.F, Rank.R7));
+
+        assertEquals(GameStatus.WHITE_WINS, finished.gameStatus());
+    }
+
+    @Test
+    void stalemateIsADraw() {
+        Square f7 = new Square(File.F, Rank.R7);
+        Square g5 = new Square(File.G, Rank.R5);
+        Piece whiteQueen = new Piece(PieceType.QUEEN, Color.WHITE);
+        Game almostStalemate = whiteToPlay(Map.of(f7, WHITE_KING, g5, whiteQueen, H8, BLACK_KING));
+
+        Game finished = almostStalemate.play(move(File.G, Rank.R5, File.G, Rank.R6));
+
+        assertEquals(GameStatus.DRAW, finished.gameStatus());
+    }
+
+    @Test
+    void cannotPlayAfterCheckmate() {
+        Game finished = foolsMate();
+
+        assertThrows(GameFinishedException.class, () -> finished.play(E2_E4));
+    }
+
+    private Game foolsMate() {
+        return game
+                .play(move(File.F, Rank.R2, File.F, Rank.R3))
+                .play(move(File.E, Rank.R7, File.E, Rank.R5))
+                .play(move(File.G, Rank.R2, File.G, Rank.R4))
+                .play(move(File.D, Rank.R8, File.H, Rank.R4));
+    }
+
     private static Game whiteToPlay(Map<Square, Piece> pieces) {
         return new Game(new Board(pieces), Color.WHITE, List.of(), GameStatus.PLAYING);
     }

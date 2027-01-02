@@ -6,6 +6,7 @@ import ulpgc.chess.domain.exception.GameFinishedException;
 import ulpgc.chess.domain.exception.IllegalMoveException;
 import ulpgc.chess.domain.piece.Color;
 import ulpgc.chess.domain.piece.Piece;
+import ulpgc.chess.domain.rule.LegalMoveRule;
 import ulpgc.chess.domain.rule.movement.RuleMovements;
 import ulpgc.chess.domain.rule.CheckRule;
 
@@ -19,58 +20,67 @@ public record Game(Board actualBoard, Color turn, List<Move> moves, GameStatus g
     }
 
     public Game forfeit(Color loser) {
-
-        if (gameStatus != GameStatus.PLAYING) {
-            throw new GameFinishedException("Game has been finished");
-        }
-
-        if (loser == Color.WHITE) {
-            return new Game(actualBoard, turn, moves, GameStatus.BLACK_WINS);
-        } else {
-            return new Game(actualBoard, turn, moves, GameStatus.WHITE_WINS);
-        }
+        checkIsPlaying();
+        return new Game(actualBoard, turn, moves, winsOver(loser));
     }
 
     public Game draw() {
-
-        if (gameStatus != GameStatus.PLAYING) {
-            throw new GameFinishedException("Game has been finished");
-        }
-
+        checkIsPlaying();
         return new Game(actualBoard, turn, moves, GameStatus.DRAW);
     }
 
     public Game play(Move move) {
+        checkIsPlaying();
+        Board newBoard = actualBoard.movePiece(move);
+        checkIsLegal(move, newBoard);
+
+        Color next = turn.opposite();
+        return new Game(newBoard, next, movesWith(move), statusOf(newBoard, next));
+    }
+
+    private void checkIsPlaying() {
         if (gameStatus != GameStatus.PLAYING) {
             throw new GameFinishedException("Game has been finished");
         }
+    }
 
-        Board newBoard = actualBoard.movePiece(move);
-
-        if (actualBoard.pieceAt(move.from()).color() != turn) {
-            throw new IllegalMoveException("You have to move a piece of your color");
-        }
-
+    private void checkIsLegal(Move move, Board newBoard) {
         Piece piece = actualBoard.pieceAt(move.from());
 
+        if (piece.color() != turn) {
+            throw new IllegalMoveException("You have to move a piece of your color");
+        }
         if (actualBoard.isOccupied(move.to()) && actualBoard.pieceAt(move.to()).color() == turn) {
             throw new IllegalMoveException("You cannot capture your own piece");
         }
         if (!RuleMovements.of(piece.type()).isValid(actualBoard, move)) {
             throw new IllegalMoveException("This piece cannot move like that");
         }
-
         if (CheckRule.isInCheck(newBoard, turn)) {
             throw new IllegalMoveException("You cannot leave your king in check");
         }
-
-        List<Move> newMoves = new ArrayList<>(moves);
-        newMoves.add(move);
-        if (turn == Color.WHITE) {
-            return new Game(newBoard, Color.BLACK, newMoves, GameStatus.PLAYING);
-        } else {
-            return new Game(newBoard, Color.WHITE, newMoves, GameStatus.PLAYING);
-        }
     }
 
+    private List<Move> movesWith(Move move) {
+        List<Move> newMoves = new ArrayList<>(moves);
+        newMoves.add(move);
+        return newMoves;
+    }
+
+    private static GameStatus statusOf(Board board, Color next) {
+        if (LegalMoveRule.hasLegalMove(board, next)) {
+            return GameStatus.PLAYING;
+        }
+        if (CheckRule.isInCheck(board, next)) {
+            return winsOver(next);
+        }
+        return GameStatus.DRAW;
+    }
+
+    private static GameStatus winsOver(Color loser) {
+        if (loser == Color.WHITE) {
+            return GameStatus.BLACK_WINS;
+        }
+        return GameStatus.WHITE_WINS;
+    }
 }
