@@ -9,12 +9,12 @@ import ulpgc.chess.domain.rule.movement.RuleMovements;
 
 public class CheckRule {
 
-    public boolean isInCheck(Board board, Color color) {
+    public static boolean isInCheck(Board board, Color color) {
         Square king = board.kingSquare(color);
         return board.pieces().keySet().stream().anyMatch(square -> attacks(board, square, king));
     }
 
-    private boolean attacks(Board board, Square square, Square king) {
+    private static boolean attacks(Board board, Square square, Square king) {
         Piece piece = board.pieceAt(square);
         Piece target = board.pieceAt(king);
         return piece.color() != target.color()

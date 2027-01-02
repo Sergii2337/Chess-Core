@@ -29,8 +29,6 @@ class CheckRuleTest {
     private static final Piece WHITE_ROOK = new Piece(PieceType.ROOK, Color.WHITE);
     private static final Piece BLACK_ROOK = new Piece(PieceType.ROOK, Color.BLACK);
 
-    private final CheckRule checkRule = new CheckRule();
-
     @Test
     void rookGivesCheck() {
         assertTrue(isWhiteInCheck(Map.of(E1, WHITE_KING, E8, BLACK_ROOK)));
@@ -70,6 +68,6 @@ class CheckRuleTest {
     }
 
     private boolean isWhiteInCheck(Map<Square, Piece> pieces) {
-        return checkRule.isInCheck(new Board(pieces), Color.WHITE);
+        return CheckRule.isInCheck(new Board(pieces), Color.WHITE);
     }
 }

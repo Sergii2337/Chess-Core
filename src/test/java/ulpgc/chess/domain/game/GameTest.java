@@ -1,6 +1,7 @@
 package ulpgc.chess.domain.game;
 
 import org.junit.jupiter.api.Test;
+import ulpgc.chess.domain.board.Board;
 import ulpgc.chess.domain.board.File;
 import ulpgc.chess.domain.board.Move;
 import ulpgc.chess.domain.board.Rank;
@@ -12,6 +13,7 @@ import ulpgc.chess.domain.piece.Piece;
 import ulpgc.chess.domain.piece.PieceType;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -22,6 +24,18 @@ class GameTest {
     private static final Move E2_E4 = move(File.E, Rank.R2, File.E, Rank.R4);
     private static final Move D7_D5 = move(File.D, Rank.R7, File.D, Rank.R5);
     private static final Move E4_D5 = move(File.E, Rank.R4, File.D, Rank.R5);
+
+    private static final Square D1 = new Square(File.D, Rank.R1);
+    private static final Square E1 = new Square(File.E, Rank.R1);
+    private static final Square A2 = new Square(File.A, Rank.R2);
+    private static final Square E2 = new Square(File.E, Rank.R2);
+    private static final Square E8 = new Square(File.E, Rank.R8);
+    private static final Square H8 = new Square(File.H, Rank.R8);
+
+    private static final Piece WHITE_KING = new Piece(PieceType.KING, Color.WHITE);
+    private static final Piece WHITE_ROOK = new Piece(PieceType.ROOK, Color.WHITE);
+    private static final Piece BLACK_KING = new Piece(PieceType.KING, Color.BLACK);
+    private static final Piece BLACK_ROOK = new Piece(PieceType.ROOK, Color.BLACK);
 
     private final Game game = Game.initialGame();
 
@@ -108,6 +122,44 @@ class GameTest {
         assertThrows(GameFinishedException.class, () -> finished.play(E2_E4));
         assertThrows(GameFinishedException.class, () -> finished.forfeit(Color.WHITE));
         assertThrows(GameFinishedException.class, finished::draw);
+    }
+
+    @Test
+    void cannotIgnoreACheck() {
+        Game inCheck = whiteToPlay(Map.of(E1, WHITE_KING, A2, WHITE_ROOK, E8, BLACK_ROOK, H8, BLACK_KING));
+        Move ignoreCheck = move(File.A, Rank.R2, File.A, Rank.R3);
+
+        assertThrows(IllegalMoveException.class, () -> inCheck.play(ignoreCheck));
+    }
+
+    @Test
+    void canEscapeFromCheck() {
+        Game inCheck = whiteToPlay(Map.of(E1, WHITE_KING, A2, WHITE_ROOK, E8, BLACK_ROOK, H8, BLACK_KING));
+        Move moveKing = move(File.E, Rank.R1, File.D, Rank.R1);
+        Move blockWithRook = move(File.A, Rank.R2, File.E, Rank.R2);
+
+        assertEquals(Color.BLACK, inCheck.play(moveKing).turn());
+        assertEquals(Color.BLACK, inCheck.play(blockWithRook).turn());
+    }
+
+    @Test
+    void cannotMoveAPinnedPiece() {
+        Game pinned = whiteToPlay(Map.of(E1, WHITE_KING, E2, WHITE_ROOK, E8, BLACK_ROOK, H8, BLACK_KING));
+        Move leaveKingAlone = move(File.E, Rank.R2, File.D, Rank.R2);
+
+        assertThrows(IllegalMoveException.class, () -> pinned.play(leaveKingAlone));
+    }
+
+    @Test
+    void kingCannotMoveToAnAttackedSquare() {
+        Game game = whiteToPlay(Map.of(D1, WHITE_KING, E8, BLACK_ROOK, H8, BLACK_KING));
+        Move toAttackedSquare = move(File.D, Rank.R1, File.E, Rank.R1);
+
+        assertThrows(IllegalMoveException.class, () -> game.play(toAttackedSquare));
+    }
+
+    private static Game whiteToPlay(Map<Square, Piece> pieces) {
+        return new Game(new Board(pieces), Color.WHITE, List.of(), GameStatus.PLAYING);
     }
 
     private static Move move(File fromFile, Rank fromRank, File toFile, Rank toRank) {

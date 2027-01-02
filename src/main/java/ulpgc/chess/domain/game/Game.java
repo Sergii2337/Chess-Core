@@ -7,6 +7,7 @@ import ulpgc.chess.domain.exception.IllegalMoveException;
 import ulpgc.chess.domain.piece.Color;
 import ulpgc.chess.domain.piece.Piece;
 import ulpgc.chess.domain.rule.movement.RuleMovements;
+import ulpgc.chess.domain.rule.CheckRule;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -57,6 +58,10 @@ public record Game(Board actualBoard, Color turn, List<Move> moves, GameStatus g
         }
         if (!RuleMovements.of(piece.type()).isValid(actualBoard, move)) {
             throw new IllegalMoveException("This piece cannot move like that");
+        }
+
+        if (CheckRule.isInCheck(newBoard, turn)) {
+            throw new IllegalMoveException("You cannot leave your king in check");
         }
 
         List<Move> newMoves = new ArrayList<>(moves);
